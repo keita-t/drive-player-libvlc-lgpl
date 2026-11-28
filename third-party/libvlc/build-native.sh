@@ -198,8 +198,9 @@ die() {
     exit 1
 }
 
-# The build variant, from the environment: ./local_build.sh sets it for a version named after it
-# (3.7.6-38-ogg-libvlc is the ogg-libvlc variant of the recipe's 3.7.6-38). A variant changes
+# The build variant, from the environment: ./libvlc_build.sh sets it for a version of its own
+# (3.7.6-38-ogg-libvlc is the ogg-libvlc variant of the recipe's 3.7.6-38; the naked variant counts
+# revisions of its own, 3.7.6-naked-1, since its patches do not follow the recipe's). A variant changes
 # only which demuxer opens Ogg inputs, and with it how Vorbis is decoded, or which VLC patches apply:
 #   (none)        FFmpeg's demuxer (avformat) opens every Ogg input, whatever its codec or
 #                 declared type, and FFmpeg decodes Vorbis; libVLC's Ogg demuxer is left out.
@@ -212,8 +213,8 @@ die() {
 #   naked         the default build with only the VLC patches the app cannot run without
 #                 (NAKED_VLC_PATCHES): libVLC as upstream makes it, in the components and
 #                 configuration above, behind the app's callback input. libvlcjni's patches all
-#                 apply: the app calls the API they add. A build to compare a patch's effect, or the
-#                 engine's behaviour, against upstream's; never one the app ships.
+#                 apply: the app and its tests call the API they add. A build to compare a patch's
+#                 effect, or the engine's behaviour, against upstream's; never one the app ships.
 readonly LIBVLC_VARIANT="${LIBVLC_VARIANT:-}"
 
 # The mode, from the environment, as ./local_build.sh sets it:
@@ -260,9 +261,12 @@ fetch_commit() {
 }
 
 # The VLC patches the naked variant applies, by number: 0001 builds the deinterlace module without
-# the GPL's yadif, which the LGPL-only build needs, and 0002 has the app's callback input reported
-# fast-seekable, without which libVLC reads the app's input as a slow stream.
-readonly NAKED_VLC_PATCHES=(0001 0002)
+# the GPL's yadif, which the LGPL-only build needs; 0002 has the app's callback input reported
+# fast-seekable, without which libVLC reads the app's input as a slow stream; and 0117 adds the
+# transfer function to libVLC's description of a video track, which libvlcjni's 0005 reads to hand
+# the app the track's colorTransfer — the bindings do not compile without it. 0117 only describes
+# what the input already knows: playback is upstream's.
+readonly NAKED_VLC_PATCHES=(0001 0002 0117)
 
 # The recipe's VLC patches the variant applies, one path a line: every one, or the naked variant's.
 recipe_vlc_patches() {
@@ -707,7 +711,15 @@ compile_syntax() {
         includes=(-I"$VLC_BUILD_DIR" -I"$VLC_BUILD_DIR/include" -I"$tree/include" -I"$VLC_BUILD_DIR/src" -I"$tree/src"
             -I"$VLC_BUILD_DIR/modules" -I"$tree/modules" -I"$tree/modules/access" -I"$tree/modules/codec")
     else
-        includes=(-I"$tree/libvlc/jni" -I"$VLC_DIR/include" -I"$VLC_BUILD_DIR/include" -I"$VLC_BUILD_DIR")
+        # A binding file is compiled against the libVLC headers of the VLC it is built with: the
+        # patched binding against the patched VLC's scratch worktree, so that a binding patch can
+        # read what a VLC patch adds to libVLC's public headers, and the built binding against the
+        # built VLC.
+        local vlc_include="$VLC_DIR/include"
+        if [ "$tree" = "$(scratch_of "$LIBVLCJNI_DIR")" ] && [ -d "$(scratch_of "$VLC_DIR")/include" ]; then
+            vlc_include="$(scratch_of "$VLC_DIR")/include"
+        fi
+        includes=(-I"$tree/libvlc/jni" -I"$vlc_include" -I"$VLC_BUILD_DIR/include" -I"$VLC_BUILD_DIR")
     fi
     # shellcheck disable=SC2086 # the built flags are words of their own
     "$compiler" -fsyntax-only "${defines[@]}" "${includes[@]}" -I"$(dirname "$tree/$file")" \

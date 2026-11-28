@@ -1,4 +1,4 @@
-<!-- source-sha256: eaa3d5c54bec27b72d659afb61b2ffe69471edb2952d3846412c41d47fd50bdb -->
+<!-- source-sha256: 5fd9dc3bfa45344a46dc943c31b05a0a0b2993965376aa4e61add3a3d3e980d7 -->
 
 # DrivePlayer 向け libVLC — 対応するソースコード
 
@@ -16,8 +16,8 @@ GitHub Release で入手できる状態に保ちます。3.7.6-49 以降の Rele
 
 | ライブラリーのバージョン | タグ | ブランチ | 内容 |
 |---|---|---|---|
-| 3.7.6-49 | [`libvlc-lgpl-3.7.6-49`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-49) | [`main`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/main) | アプリが配布するビルド。[main/PATCHES.ja.md](https://github.com/keita-t/drive-player-libvlc-lgpl/blob/main/PATCHES.ja.md) のパッチを含み、タグの GitHub Release にビルド済みライブラリーを添付しています |
-| 3.7.6-49-ogg-libvlc | [`libvlc-lgpl-3.7.6-49-ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-49-ogg-libvlc) | [`ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/ogg-libvlc) | 3.7.6-49 のレシピで libVLC 自身の Ogg demuxer を使い、libvorbis をビルドする比較用ビルド。パッチは `main` と同じです |
+| 3.7.6-50 | [`libvlc-lgpl-3.7.6-50`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-50) | [`main`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/main) | アプリが配布するビルド。[main/PATCHES.ja.md](https://github.com/keita-t/drive-player-libvlc-lgpl/blob/main/PATCHES.ja.md) のパッチを含み、タグの GitHub Release にビルド済みライブラリーを添付しています |
+| 3.7.6-49-ogg-libvlc | [`libvlc-lgpl-3.7.6-49-ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-49-ogg-libvlc) | [`ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/ogg-libvlc) | 3.7.6-49 のレシピで libVLC 自身の Ogg demuxer を使い、libvorbis をビルドする比較用ビルド。パッチは 3.7.6-49 のもの（`main` から `vlc/0138` と `libvlcjni/0008` を除いたもの）です |
 | 3.7.6-naked-1 | [`libvlc-lgpl-3.7.6-naked-1`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-naked-1) | [`naked`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/naked) | アプリの動作に必須の VLC パッチと Java bindings のパッチだけを含む比較用ビルド |
 
 各ブランチはレシピとバージョンを独立して追跡するため、最新 Release のバージョン番号をそろえる必要は
@@ -61,7 +61,7 @@ VideoLAN が Maven Central で公開する `org.videolan.android:libvlc-all` と
 
 ### パッチ
 
-`patches/libvlcjni/` の 7 件を libvlcjni に適用し、`patches/vlc/` の 130 件を libvlcjni 自身のパッチの
+`patches/libvlcjni/` の 8 件を libvlcjni に適用し、`patches/vlc/` の 131 件を libvlcjni 自身のパッチの
 後で VLC に適用します。いずれも `git am` を使用します。[PATCHES.ja.md](PATCHES.ja.md) に各問題と変更を
 記載しています。
 
@@ -74,7 +74,7 @@ VideoLAN が Maven Central で公開する `org.videolan.android:libvlc-all` と
 | [音声](PATCHES.ja.md#audio) | 13 |
 | [一時停止](PATCHES.ja.md#pause) | 2 |
 | [シーク](PATCHES.ja.md#seeking) | 20 |
-| [時刻と長さ](PATCHES.ja.md#times-and-lengths) | 17 |
+| [時刻と長さ](PATCHES.ja.md#times-and-lengths) | 19 |
 | [映像エレメンタリーストリーム](PATCHES.ja.md#elementary-video-streams) | 9 |
 | [映像寸法とピクセルアスペクト比](PATCHES.ja.md#video-size-and-pixel-aspect) | 11 |
 | [映像出力](PATCHES.ja.md#video-output) | 5 |

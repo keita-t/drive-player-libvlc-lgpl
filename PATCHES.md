@@ -2,8 +2,8 @@
 
 English | [日本語](PATCHES.ja.md)
 
-DrivePlayer's modifications to libvlcjni and VLC in this build. `third-party/libvlc/patches/libvlcjni/` (7 patches)
-is applied to libvlcjni, and `third-party/libvlc/patches/vlc/` (130 patches) to VLC after the patches libvlcjni itself
+DrivePlayer's modifications to libvlcjni and VLC in this build. `third-party/libvlc/patches/libvlcjni/` (8 patches)
+is applied to libvlcjni, and `third-party/libvlc/patches/vlc/` (131 patches) to VLC after the patches libvlcjni itself
 carries, all with `git am`. Each patch's message describes its change in full; the tables below say what each one
 solved and what it changes, grouped by what they concern. Numbers missing from the series were removed or not adopted:
 0010 and 0018 are in the tags of earlier versions, and 0020-0024, never built, in this repository's history.
@@ -21,7 +21,7 @@ Back to the [README](README.md).
 - [Audio](#audio) (13)
 - [Pause](#pause) (2)
 - [Seeking](#seeking) (20)
-- [Times and lengths](#times-and-lengths) (17)
+- [Times and lengths](#times-and-lengths) (19)
 - [Elementary video streams](#elementary-video-streams) (9)
 - [Video size and pixel aspect](#video-size-and-pixel-aspect) (11)
 - [Video output](#video-output) (5)
@@ -136,6 +136,8 @@ Back to the [README](README.md).
 |---|---|---|
 | [`vlc/0104`](third-party/libvlc/patches/vlc/0104-input-say-the-time-while-waiting-for-the-clock.patch) | The input reported its time only after a demux, and an input it paces waits for the clock as far as the demuxer's last reference. Ogg, with a reference a page (FFmpeg writes pages of a second), had its time move a second at a time, still for up to 1.5 s. | The time is reported while the input waits, as often as while it demuxes: it is where the clock plays. A stopped input ends the wait at once, rather than saying its time until the clock would want more of the stream. |
 | [`vlc/0078`](third-party/libvlc/patches/vlc/0078-es_out-report-the-time-the-clock-plays-past-the-demuxer-s-end.patch) | An input's time never passed where its demuxer stands. A demuxer that hands over seconds of sound in one block (MPEG-4 ALS stored as a single access unit, raw Shorten) stood at the start while they played. | Once the demuxer has reached its end, the time follows the clock past it, as far as the length, until a seek. |
+| [`vlc/0138`](third-party/libvlc/patches/vlc/0138-input-say-how-far-the-decoders-have-been-handed-the-stream-with-its-time.patch) | An application that shows how much of a media is read ahead of where it plays, as a seek bar's buffered range, had nothing to read it from: the time an input reports is where its demuxer stands, less what the decoders have yet to play, and where the demuxer stood was not said. | The input keeps where its demuxer stands, as each time report finds it, in its variable `buffered-time`, and libVLC's time-changed event carries it with the time (`buffered_time`). At the demuxer's end it is the length, where one is known. A seek by time or position sets it to -1, not known, until the input says its time again from where it lands; while it buffers and in a frame-by-frame step, none is said. |
+| [`libvlcjni/0008`](third-party/libvlc/patches/libvlcjni/0008-say-how-far-the-player-has-read-the-media-with-each-time-it-says.patch) | The Java bindings handed over only the time of a time-changed event. | The event's `buffered_time` (0138) is its second argument, read with `MediaPlayer.Event.getBufferedTimeChanged()`. The app shows the range it reads ahead as its seek bar's buffered range, from the bytes it has fetched beyond where the demuxer stands. |
 | [`vlc/0015`](third-party/libvlc/patches/vlc/0015-avformat-include-AMR-storage-framing-in-the-duration-estimate.patch) | Raw AMR stores one byte of framing per channel every 20 ms, which the bitrate estimate left out, overestimating the length. | The estimate includes the 400 bits/s per channel of framing. Timestamp and container lengths still win. |
 | [`vlc/0067`](third-party/libvlc/patches/vlc/0067-avformat-take-the-length-a-file-states-where-ffmpeg-reads-none.patch) | Some files state their length in a way FFmpeg does not read: an AMV file in its amvh, a FLIC animation as its frame count, lossless ATRAC in OMA in the TLEN of its tag. Without a length, the position could not be shown. | The length the file states is taken when FFmpeg gives none. |
 | [`vlc/0079`](third-party/libvlc/patches/vlc/0079-avformat-time-the-first-packet-of-a-format-that-carries-no-time.patch) | FFmpeg times no packet of a format that carries no time (raw Shorten), and the audio decoder, waiting for a first time, dropped the whole file. | A track's first packet is timed where the demuxer stands, and the clock is set there. |

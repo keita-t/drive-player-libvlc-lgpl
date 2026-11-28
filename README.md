@@ -14,8 +14,8 @@ releases of earlier builds, other than the ones listed here, were withdrawn, and
 
 | Library version | Tag | Branch | What it is |
 |---|---|---|---|
-| 3.7.6-49 | [`libvlc-lgpl-3.7.6-49`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-49) | [`main`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/main) | The build the app ships, with the patches listed in [main/PATCHES.md](https://github.com/keita-t/drive-player-libvlc-lgpl/blob/main/PATCHES.md). The built library is attached to the GitHub release of its tag |
-| 3.7.6-49-ogg-libvlc | [`libvlc-lgpl-3.7.6-49-ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-49-ogg-libvlc) | [`ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/ogg-libvlc) | A comparison build of the 3.7.6-49 recipe that opens Ogg with libVLC's own demuxer and builds libvorbis, with the same patches as `main` |
+| 3.7.6-50 | [`libvlc-lgpl-3.7.6-50`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-50) | [`main`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/main) | The build the app ships, with the patches listed in [main/PATCHES.md](https://github.com/keita-t/drive-player-libvlc-lgpl/blob/main/PATCHES.md). The built library is attached to the GitHub release of its tag |
+| 3.7.6-49-ogg-libvlc | [`libvlc-lgpl-3.7.6-49-ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-49-ogg-libvlc) | [`ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/ogg-libvlc) | A comparison build of the 3.7.6-49 recipe that opens Ogg with libVLC's own demuxer and builds libvorbis, with the patches of 3.7.6-49 (`main`'s, less `vlc/0138` and `libvlcjni/0008`) |
 | 3.7.6-naked-1 | [`libvlc-lgpl-3.7.6-naked-1`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-naked-1) | [`naked`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/naked) | A comparison build with only the VLC patches the app cannot run without, plus the Java binding patches |
 
 The branches track different recipes and versions independently; their latest releases do not have to share a
@@ -59,7 +59,7 @@ it carries source patches for behaviour the app relies on.
 
 ### Patches
 
-`patches/libvlcjni/` (7 patches) is applied to libvlcjni, and `patches/vlc/` (130 patches) to VLC after the patches
+`patches/libvlcjni/` (8 patches) is applied to libvlcjni, and `patches/vlc/` (131 patches) to VLC after the patches
 libvlcjni itself carries, all with `git am`. [PATCHES.md](PATCHES.md) lists each with the problem it solved and the
 change it makes:
 
@@ -72,7 +72,7 @@ change it makes:
 | [Audio](PATCHES.md#audio) | 13 |
 | [Pause](PATCHES.md#pause) | 2 |
 | [Seeking](PATCHES.md#seeking) | 20 |
-| [Times and lengths](PATCHES.md#times-and-lengths) | 17 |
+| [Times and lengths](PATCHES.md#times-and-lengths) | 19 |
 | [Elementary video streams](PATCHES.md#elementary-video-streams) | 9 |
 | [Video size and pixel aspect](PATCHES.md#video-size-and-pixel-aspect) | 11 |
 | [Video output](PATCHES.md#video-output) | 5 |

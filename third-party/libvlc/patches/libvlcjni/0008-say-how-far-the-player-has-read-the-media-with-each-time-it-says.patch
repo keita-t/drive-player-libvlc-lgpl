@@ -1,0 +1,62 @@
+From 47977b948880c24b20704a8ef48e0fa71fe3afc6 Mon Sep 17 00:00:00 2001
+From: Drive Player <drive-player@localhost>
+Date: Sat, 28 Nov 2026 12:00:00 +0900
+Subject: [PATCH] Say how far the player has read the media with each time it
+ says
+
+libVLC's time-changed event carries, beside the time, how far ahead of
+it the decoders have been handed the media (buffered_time, -1 when not
+known). Hand it to Java with the time, as the event's second argument,
+and read it with Event.getBufferedTimeChanged(), so that an application
+can show the range read ahead of where it plays.
+---
+ libvlc/jni/libvlcjni-mediaplayer.c              |  1 +
+ libvlc/src/org/videolan/libvlc/MediaPlayer.java | 13 ++++++++++++-
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/libvlc/jni/libvlcjni-mediaplayer.c b/libvlc/jni/libvlcjni-mediaplayer.c
+index 382efb3..f93f385 100644
+--- a/libvlc/jni/libvlcjni-mediaplayer.c
++++ b/libvlc/jni/libvlcjni-mediaplayer.c
+@@ -118,6 +118,7 @@ MediaPlayer_event_cb(vlcjni_object *p_obj, const libvlc_event_t *p_ev,
+             break;
+         case libvlc_MediaPlayerTimeChanged:
+             p_java_event->arg1 = p_ev->u.media_player_time_changed.new_time;
++            p_java_event->arg2 = p_ev->u.media_player_time_changed.buffered_time;
+             break;
+         case libvlc_MediaPlayerVout:
+             p_java_event->arg1 = p_ev->u.media_player_vout.new_count;
+diff --git a/libvlc/src/org/videolan/libvlc/MediaPlayer.java b/libvlc/src/org/videolan/libvlc/MediaPlayer.java
+index aa1519a..2edd872 100644
+--- a/libvlc/src/org/videolan/libvlc/MediaPlayer.java
++++ b/libvlc/src/org/videolan/libvlc/MediaPlayer.java
+@@ -119,6 +119,17 @@ public class MediaPlayer extends VLCObject<MediaPlayer.Event> {
+             return arg1;
+         }
+ 
++        /**
++         * How far ahead of {@link #getTimeChanged()} the player has read the media, said with
++         * that time: the time, in ms, as far as which its decoders have been handed it — what is
++         * buffered ahead of where it plays — or -1 when it is not known, as just after a seek.
++         * The input reads ahead only as far as its clock asks for, so this is the stream it has
++         * parsed, not the bytes an application has fetched for it.
++         */
++        public long getBufferedTimeChanged() {
++            return arg2;
++        }
++
+         public long getLengthChanged() {
+             return arg1;
+         }
+@@ -1418,7 +1429,7 @@ public class MediaPlayer extends VLCObject<MediaPlayer.Event> {
+             case Event.Paused:
+                 return new Event(eventType);
+             case Event.TimeChanged:
+-                return new Event(eventType, arg1);
++                return new Event(eventType, arg1, arg2);
+             case Event.LengthChanged:
+                 return new Event(eventType, arg1);
+             case Event.PositionChanged:
+-- 
+2.56.0
+
