@@ -264,9 +264,10 @@ fetch_commit() {
 # the GPL's yadif, which the LGPL-only build needs; 0002 has the app's callback input reported
 # fast-seekable, without which libVLC reads the app's input as a slow stream; and 0117 adds the
 # transfer function to libVLC's description of a video track, which libvlcjni's 0005 reads to hand
-# the app the track's colorTransfer — the bindings do not compile without it. 0117 only describes
-# what the input already knows: playback is upstream's.
-readonly NAKED_VLC_PATCHES=(0001 0002 0117)
+# the app the track's colorTransfer — the bindings do not compile without it; 0138 likewise adds the
+# buffered time to libVLC's time-changed event, which libvlcjni's 0008 hands the app. 0117 and 0138
+# only describe what the input already knows: playback is upstream's.
+readonly NAKED_VLC_PATCHES=(0001 0002 0117 0138)
 
 # The recipe's VLC patches the variant applies, one path a line: every one, or the naked variant's.
 recipe_vlc_patches() {
@@ -711,7 +712,15 @@ compile_syntax() {
         includes=(-I"$VLC_BUILD_DIR" -I"$VLC_BUILD_DIR/include" -I"$tree/include" -I"$VLC_BUILD_DIR/src" -I"$tree/src"
             -I"$VLC_BUILD_DIR/modules" -I"$tree/modules" -I"$tree/modules/access" -I"$tree/modules/codec")
     else
-        includes=(-I"$tree/libvlc/jni" -I"$VLC_DIR/include" -I"$VLC_BUILD_DIR/include" -I"$VLC_BUILD_DIR")
+        # A binding file is compiled against the libVLC headers of the VLC it is built with: the
+        # patched binding against the patched VLC's scratch worktree, so that a binding patch can
+        # read what a VLC patch adds to libVLC's public headers, and the built binding against the
+        # built VLC.
+        local vlc_include="$VLC_DIR/include"
+        if [ "$tree" = "$(scratch_of "$LIBVLCJNI_DIR")" ] && [ -d "$(scratch_of "$VLC_DIR")/include" ]; then
+            vlc_include="$(scratch_of "$VLC_DIR")/include"
+        fi
+        includes=(-I"$tree/libvlc/jni" -I"$vlc_include" -I"$VLC_BUILD_DIR/include" -I"$VLC_BUILD_DIR")
     fi
     # shellcheck disable=SC2086 # the built flags are words of their own
     "$compiler" -fsyntax-only "${defines[@]}" "${includes[@]}" -I"$(dirname "$tree/$file")" \
