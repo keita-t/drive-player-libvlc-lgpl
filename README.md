@@ -3,9 +3,9 @@
 English | [日本語](README.ja.md)
 
 This branch (`ogg-libvlc`) holds the complete corresponding source of the comparison build
-`com.example.driveplayer.thirdparty:libvlc-lgpl` 3.7.6-49-ogg-libvlc, a build of libVLC and its Java bindings
+`com.example.driveplayer.thirdparty:libvlc-lgpl` 3.7.6-50-ogg-libvlc, a build of libVLC and its Java bindings
 (libvlcjni) made from sources under the GNU Lesser General Public License 2.1 or more permissive licenses only,
-for arm64-v8a. It is the ogg-libvlc variant of the recipe of 3.7.6-49, the build the app ships: the same patches,
+for arm64-v8a. It is the ogg-libvlc variant of the recipe of 3.7.6-50, the build the app ships: the same patches,
 with libVLC's own demuxer opening Ogg and libvorbis built, where the app's build uses FFmpeg's. The app does not
 ship this build; its build is tracked on `main`.
 
@@ -17,11 +17,11 @@ releases of earlier builds, other than the ones listed here, were withdrawn, and
 | Library version | Tag | Branch | What it is |
 |---|---|---|---|
 | 3.7.6-50 | [`libvlc-lgpl-3.7.6-50`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-50) | [`main`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/main) | The build the app ships, with the patches listed in [main/PATCHES.md](https://github.com/keita-t/drive-player-libvlc-lgpl/blob/main/PATCHES.md). The built library is attached to the GitHub release of its tag |
-| 3.7.6-49-ogg-libvlc | [`libvlc-lgpl-3.7.6-49-ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-49-ogg-libvlc) | [`ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/ogg-libvlc) | A comparison build of the 3.7.6-49 recipe that opens Ogg with libVLC's own demuxer and builds libvorbis, with the patches of 3.7.6-49 (`main`'s, less `vlc/0138` and `libvlcjni/0008`) |
+| 3.7.6-50-ogg-libvlc | [`libvlc-lgpl-3.7.6-50-ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-50-ogg-libvlc) | [`ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/ogg-libvlc) | A comparison build of the 3.7.6-50 recipe that opens Ogg with libVLC's own demuxer and builds libvorbis, with the same patches as `main` |
 | 3.7.6-naked-1 | [`libvlc-lgpl-3.7.6-naked-1`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-naked-1) | [`naked`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/naked) | A comparison build with only the VLC patches the app cannot run without, plus the Java binding patches |
 
 The branches track different recipes and versions independently; their latest releases do not have to share a
-version number. `ogg-libvlc` follows the recipe's revision (3.7.6-49-ogg-libvlc is 3.7.6-49's), and `naked`
+version number. `ogg-libvlc` follows the recipe's revision (3.7.6-50-ogg-libvlc is 3.7.6-50's), and `naked`
 counts revisions of its own from 3.7.6-naked-1; their earlier releases, 3.7.6-37 and 3.7.6-29-naked, remain. The old
 `variants` branch is retained as historical source; new comparison builds belong on their named branch.
 Existing tags and binary assets retain their original names and contents.
@@ -60,7 +60,7 @@ it carries source patches for behaviour the app relies on.
 
 ### Patches
 
-`patches/libvlcjni/` (7 patches) is applied to libvlcjni, and `patches/vlc/` (130 patches) to VLC after the patches
+`patches/libvlcjni/` (8 patches) is applied to libvlcjni, and `patches/vlc/` (131 patches) to VLC after the patches
 libvlcjni itself carries, all with `git am`. [PATCHES.md](PATCHES.md) lists each with the problem it solved and the
 change it makes:
 
@@ -73,7 +73,7 @@ change it makes:
 | [Audio](PATCHES.md#audio) | 13 |
 | [Pause](PATCHES.md#pause) | 2 |
 | [Seeking](PATCHES.md#seeking) | 20 |
-| [Times and lengths](PATCHES.md#times-and-lengths) | 17 |
+| [Times and lengths](PATCHES.md#times-and-lengths) | 19 |
 | [Elementary video streams](PATCHES.md#elementary-video-streams) | 9 |
 | [Video size and pixel aspect](PATCHES.md#video-size-and-pixel-aspect) | 11 |
 | [Video output](PATCHES.md#video-output) | 5 |

@@ -1,13 +1,13 @@
-<!-- source-sha256: 54e579b59e3f7bfe2bc8a88017df5ecd4ae7a4850aa74a021739cf1d96be0d7b -->
+<!-- source-sha256: 624935a41a7aec5f444cab882242393c5e7686ecb64de9a65cdbd5bb7746a434 -->
 
 # DrivePlayer 向け libVLC — 対応するソースコード
 
 [English](README.md) | 日本語
 
 このブランチ（`ogg-libvlc`）は、比較用ビルド `com.example.driveplayer.thirdparty:libvlc-lgpl`
-3.7.6-49-ogg-libvlc の完全な対応ソースを保持します。libVLC と Java bindings（libvlcjni）を、
+3.7.6-50-ogg-libvlc の完全な対応ソースを保持します。libVLC と Java bindings（libvlcjni）を、
 GNU Lesser General Public License 2.1 またはそれより制約の少ないライセンスのソースだけから、arm64-v8a 向けに
-ビルドしています。アプリが配布する 3.7.6-49 のレシピの ogg-libvlc バリアントで、パッチは同じまま、アプリのビルドが
+ビルドしています。アプリが配布する 3.7.6-50 のレシピの ogg-libvlc バリアントで、パッチは同じまま、アプリのビルドが
 FFmpeg の demuxer を使うところを libVLC 自身の demuxer で Ogg を開き、libvorbis をビルドします。アプリでは配布せず、
 アプリのビルドは `main` で追跡します。
 
@@ -19,11 +19,11 @@ GitHub Release で入手できる状態に保ちます。3.7.6-49 以降の Rele
 | ライブラリーのバージョン | タグ | ブランチ | 内容 |
 |---|---|---|---|
 | 3.7.6-50 | [`libvlc-lgpl-3.7.6-50`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-50) | [`main`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/main) | アプリが配布するビルド。[main/PATCHES.ja.md](https://github.com/keita-t/drive-player-libvlc-lgpl/blob/main/PATCHES.ja.md) のパッチを含み、タグの GitHub Release にビルド済みライブラリーを添付しています |
-| 3.7.6-49-ogg-libvlc | [`libvlc-lgpl-3.7.6-49-ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-49-ogg-libvlc) | [`ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/ogg-libvlc) | 3.7.6-49 のレシピで libVLC 自身の Ogg demuxer を使い、libvorbis をビルドする比較用ビルド。パッチは 3.7.6-49 のもの（`main` から `vlc/0138` と `libvlcjni/0008` を除いたもの）です |
+| 3.7.6-50-ogg-libvlc | [`libvlc-lgpl-3.7.6-50-ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-50-ogg-libvlc) | [`ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/ogg-libvlc) | 3.7.6-50 のレシピで libVLC 自身の Ogg demuxer を使い、libvorbis をビルドする比較用ビルド。パッチは `main` と同じです |
 | 3.7.6-naked-1 | [`libvlc-lgpl-3.7.6-naked-1`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-naked-1) | [`naked`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/naked) | アプリの動作に必須の VLC パッチと Java bindings のパッチだけを含む比較用ビルド |
 
 各ブランチはレシピとバージョンを独立して追跡するため、最新 Release のバージョン番号をそろえる必要は
-ありません。`ogg-libvlc` はレシピの revision に従い（3.7.6-49-ogg-libvlc は 3.7.6-49 のもの）、`naked` は
+ありません。`ogg-libvlc` はレシピの revision に従い（3.7.6-50-ogg-libvlc は 3.7.6-50 のもの）、`naked` は
 3.7.6-naked-1 から独自の revision を数えます。それ以前の Release（3.7.6-37 と 3.7.6-29-naked）も残しています。
 旧 `variants` ブランチは履歴として保持し、新しい比較用ビルドはそれぞれの専用ブランチで管理します。
 既存タグとバイナリーの名前・内容は維持します。
@@ -62,7 +62,7 @@ VideoLAN が Maven Central で公開する `org.videolan.android:libvlc-all` と
 
 ### パッチ
 
-`patches/libvlcjni/` の 7 件を libvlcjni に適用し、`patches/vlc/` の 130 件を libvlcjni 自身のパッチの
+`patches/libvlcjni/` の 8 件を libvlcjni に適用し、`patches/vlc/` の 131 件を libvlcjni 自身のパッチの
 後で VLC に適用します。いずれも `git am` を使用します。[PATCHES.ja.md](PATCHES.ja.md) に各問題と変更を
 記載しています。
 
@@ -75,7 +75,7 @@ VideoLAN が Maven Central で公開する `org.videolan.android:libvlc-all` と
 | [音声](PATCHES.ja.md#audio) | 13 |
 | [一時停止](PATCHES.ja.md#pause) | 2 |
 | [シーク](PATCHES.ja.md#seeking) | 20 |
-| [時刻と長さ](PATCHES.ja.md#times-and-lengths) | 17 |
+| [時刻と長さ](PATCHES.ja.md#times-and-lengths) | 19 |
 | [映像エレメンタリーストリーム](PATCHES.ja.md#elementary-video-streams) | 9 |
 | [映像寸法とピクセルアスペクト比](PATCHES.ja.md#video-size-and-pixel-aspect) | 11 |
 | [映像出力](PATCHES.ja.md#video-output) | 5 |

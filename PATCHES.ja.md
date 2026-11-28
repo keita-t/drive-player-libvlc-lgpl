@@ -1,12 +1,12 @@
-<!-- source-sha256: 4512922d04621770f8fcaf76ba3f3ef419ee59e882cb075d458b12d8c07a3207 -->
+<!-- source-sha256: 0b7add8c002d1a6349eeb85502599483db117cee5e884e83322cff9d28b5f1d8 -->
 
 # パッチ
 
 [English](PATCHES.md) | 日本語
 
 このビルドに含まれる libvlcjni と VLC に対する DrivePlayer の変更です。
-`third-party/libvlc/patches/libvlcjni/` の 7 件を libvlcjni に、
-`third-party/libvlc/patches/vlc/` の 130 件を libvlcjni 自身のパッチの後で VLC に適用します。
+`third-party/libvlc/patches/libvlcjni/` の 8 件を libvlcjni に、
+`third-party/libvlc/patches/vlc/` の 131 件を libvlcjni 自身のパッチの後で VLC に適用します。
 すべて `git am` 形式です。各パッチのメッセージに詳細を記載し、以下の表では解決する問題と変更内容を分類しています。
 欠番は削除または不採用となったものです。0010 と 0018 は過去のバージョンのタグに、
 一度もビルドしなかった 0020〜0024 はこのリポジトリの履歴に残っています。
@@ -24,7 +24,7 @@
 - [音声](#audio) (13)
 - [一時停止](#pause) (2)
 - [シーク](#seeking) (20)
-- [時刻と長さ](#times-and-lengths) (17)
+- [時刻と長さ](#times-and-lengths) (19)
 - [映像エレメンタリーストリーム](#elementary-video-streams) (9)
 - [映像寸法とピクセルアスペクト比](#video-size-and-pixel-aspect) (11)
 - [映像出力](#video-output) (5)
@@ -155,6 +155,8 @@
 |---|---|---|
 | [`vlc/0104`](third-party/libvlc/patches/vlc/0104-input-say-the-time-while-waiting-for-the-clock.patch) | 入力は demux 後だけ時刻を報告し、demuxer の最後の参照までクロックを待っていました。1 ページに 1 秒分書く FFmpeg の Ogg では時刻が 1 秒刻みとなり、最大 1.5 秒止まりました。 | 入力の待機中も demux 中と同じ頻度でクロックの再生位置を報告します。入力停止時には即座に待機を終え、次の読み取り時刻まで報告し続けないようにします。 |
 | [`vlc/0078`](third-party/libvlc/patches/vlc/0078-es_out-report-the-time-the-clock-plays-past-the-demuxer-s-end.patch) | 入力時刻が demuxer の位置を超えず、数秒分の音声を 1 ブロックで渡す MPEG-4 ALS の単一 access unit や raw Shorten では再生中も冒頭のままでした。 | demuxer が末尾へ到達した後は、次のシークまで、長さを上限にクロックに合わせて時刻を進めます。 |
+| [`vlc/0138`](third-party/libvlc/patches/vlc/0138-input-say-how-far-the-decoders-have-been-handed-the-stream-with-its-time.patch) | シークバーの読み込み済み区間のように、再生位置より先にどこまで読み込んだかを示すアプリには読み取る値がありませんでした。入力が報告する時刻は demuxer の位置からデコーダーがまだ再生していない分を引いたもので、demuxer の位置自体は報告されませんでした。 | 時刻の報告ごとに demuxer の位置を入力の変数 `buffered-time` に置き、libVLC の時刻の event に時刻と組で載せます（`buffered_time`）。demuxer が末尾に達した後は長さ（分かる場合）とします。時刻・位置へのシークは、着いた先から入力が時刻を報告し直すまで -1（不明）にし、buffering 中とフレーム単位の送りでは報告しません。 |
+| [`libvlcjni/0008`](third-party/libvlc/patches/libvlcjni/0008-say-how-far-the-player-has-read-the-media-with-each-time-it-says.patch) | Java バインディングは時刻の event の時刻だけを渡していました。 | event の `buffered_time`（0138）を 2 番目の引数とし、`MediaPlayer.Event.getBufferedTimeChanged()` で読みます。アプリはこれを起点に、demuxer の位置より先に取得した bytes から、先読みした範囲をシークバーの読み込み済み区間として示します。 |
 | [`vlc/0015`](third-party/libvlc/patches/vlc/0015-avformat-include-AMR-storage-framing-in-the-duration-estimate.patch) | raw AMR の長さをビットレートから推定する際、各チャンネルで 20 ms ごとに付く 1 バイトのフレーミングを数えず、長く見積もっていました。 | チャンネル当たり 400 bit/s のフレーミングを含めます。タイムスタンプやコンテナーの長さがある場合は引き続きそちらを優先します。 |
 | [`vlc/0067`](third-party/libvlc/patches/vlc/0067-avformat-take-the-length-a-file-states-where-ffmpeg-reads-none.patch) | AMV の amvh、FLIC のフレーム数、OMA の lossless ATRAC の TLEN など、FFmpeg が読まない方法で記録された長さを取得できず、位置を表示できませんでした。 | FFmpeg が長さを返さない場合、ファイルに記録された長さを使います。 |
 | [`vlc/0079`](third-party/libvlc/patches/vlc/0079-avformat-time-the-first-packet-of-a-format-that-carries-no-time.patch) | raw Shorten のように時刻を持たない形式では FFmpeg がどのパケットにも時刻を付けず、最初の時刻を待つ音声 decoder がファイル全体を捨てていました。 | トラックの最初のパケットに demuxer の現在時刻を付け、クロックもその位置に設定します。 |
