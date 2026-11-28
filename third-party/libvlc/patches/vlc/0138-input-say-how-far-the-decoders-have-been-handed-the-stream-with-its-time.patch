@@ -1,0 +1,189 @@
+From 38664c02d15c918aa29679779e639b7deaf4f864 Mon Sep 17 00:00:00 2001
+From: Drive Player <drive-player@localhost>
+Date: Sat, 28 Nov 2026 12:00:00 +0900
+Subject: [PATCH] input: say how far the decoders have been handed the stream
+ with its time
+
+An application that shows how much of a media is read ahead of where it
+plays, as a seek bar's buffered range, had nothing to read it from: the
+time an input reports is where its demuxer stands, less what the
+decoders have yet to play, and where the demuxer stood was not said.
+
+Keep where the demuxer stands, as the time reports it, in an input
+variable, "buffered-time", set with the time it goes with, and hand it
+to libvlc's time-changed event as buffered_time. At the demuxer's end
+it handed the decoders all it had: the length, where one is known. A
+seek leaves what was read ahead behind, so a seek by time or position
+sets it to -1, not known, until the input says it again from where it
+lands. While it buffers, after an open or a seek, and in a step frame by
+frame, no time is said with it.
+---
+ include/vlc/libvlc_events.h |  4 ++++
+ lib/media_player.c          |  3 +++
+ src/input/es_out.c          | 16 +++++++++++++++-
+ src/input/event.c           | 10 +++++++++-
+ src/input/event.h           |  3 ++-
+ src/input/input.c           |  2 +-
+ src/input/var.c             | 14 ++++++++++++++
+ 7 files changed, 48 insertions(+), 4 deletions(-)
+
+diff --git a/include/vlc/libvlc_events.h b/include/vlc/libvlc_events.h
+index a15389e..2365395 100644
+--- a/include/vlc/libvlc_events.h
++++ b/include/vlc/libvlc_events.h
+@@ -197,6 +197,10 @@ typedef struct libvlc_event_t
+         struct
+         {
+             libvlc_time_t new_time;
++            /* How far ahead of new_time the player has read the media: the
++             * time as far as which its decoders have been handed it, or -1
++             * when it is not known (as just after a seek). */
++            libvlc_time_t buffered_time;
+         } media_player_time_changed;
+         struct
+         {
+diff --git a/lib/media_player.c b/lib/media_player.c
+index 0fd04c5..6866a46 100644
+--- a/lib/media_player.c
++++ b/lib/media_player.c
+@@ -363,6 +363,9 @@ input_event_changed( vlc_object_t * p_this, char const * psz_cmd,
+         event.type = libvlc_MediaPlayerTimeChanged;
+         event.u.media_player_time_changed.new_time =
+            from_mtime(var_GetInteger( p_input, "time" ));
++        const int64_t i_buffered = var_GetInteger( p_input, "buffered-time" );
++        event.u.media_player_time_changed.buffered_time =
++           i_buffered < 0 ? -1 : from_mtime(i_buffered);
+         libvlc_event_send( &p_mi->event_manager, &event );
+     }
+     else if( newval.i_int == INPUT_EVENT_LENGTH )
+diff --git a/src/input/es_out.c b/src/input/es_out.c
+index e3777a3..0989f86 100644
+--- a/src/input/es_out.c
++++ b/src/input/es_out.c
+@@ -2980,6 +2980,20 @@ static int EsOutControlLocked( es_out_t *out, int i_query, va_list args )
+ 
+             vlc_tick_t i_delay;
+ 
++            /* Where the demuxer stands is as far as the decoders have been
++             * handed the stream: what is buffered ahead of the time they play.
++             * At its end it handed them all it had, up to the length. A step
++             * frame by frame plays no clock, and says nothing of it. */
++            vlc_tick_t i_buffered = -1;
++            if( p_sys->p_next_frame_es == NULL )
++            {
++                i_buffered = p_sys->b_eos && i_length > 0 ? i_length : i_time;
++                if( i_buffered < 0 )
++                    i_buffered = 0;
++                if( i_length > 0 && i_buffered > i_length )
++                    i_buffered = i_length;
++            }
++
+             /* Fix for buffering delay */
+             if( p_sys->p_next_frame_es == NULL
+              && (!input_priv(p_sys->p_input)->p_sout ||
+@@ -3001,7 +3015,7 @@ static int EsOutControlLocked( es_out_t *out, int i_query, va_list args )
+             if( f_position > 1 )
+                 f_position = 1;
+ 
+-            input_SendEventPosition( p_sys->p_input, f_position, i_time );
++            input_SendEventPosition( p_sys->p_input, f_position, i_time, i_buffered );
+         }
+         return VLC_SUCCESS;
+     }
+diff --git a/src/input/event.c b/src/input/event.c
+index 7eb4b59..e9a4182 100644
+--- a/src/input/event.c
++++ b/src/input/event.c
+@@ -54,7 +54,12 @@ void input_SendEventDead( input_thread_t *p_input )
+     Trigger( p_input, INPUT_EVENT_DEAD );
+ }
+ 
+-void input_SendEventPosition( input_thread_t *p_input, double f_position, vlc_tick_t i_time )
++/* i_buffered is the time as far as which the input has handed its decoders
++ * the stream, which they play on from i_time, or -1 when it is not known. It
++ * is set with the time it goes with, so that a position event reads the two
++ * as one pair. */
++void input_SendEventPosition( input_thread_t *p_input, double f_position, vlc_tick_t i_time,
++                              vlc_tick_t i_buffered )
+ {
+     vlc_value_t val;
+ 
+@@ -66,6 +71,9 @@ void input_SendEventPosition( input_thread_t *p_input, double f_position, vlc_ti
+     val.i_int = i_time;
+     var_Change( p_input, "time", VLC_VAR_SETVALUE, &val, NULL );
+ 
++    val.i_int = i_buffered;
++    var_Change( p_input, "buffered-time", VLC_VAR_SETVALUE, &val, NULL );
++
+     Trigger( p_input, INPUT_EVENT_POSITION );
+ }
+ void input_SendEventLength( input_thread_t *p_input, vlc_tick_t i_length )
+diff --git a/src/input/event.h b/src/input/event.h
+index 0be2fd0..32c5bfd 100644
+--- a/src/input/event.h
++++ b/src/input/event.h
+@@ -30,7 +30,8 @@
+  * Event for input.c
+  *****************************************************************************/
+ void input_SendEventDead( input_thread_t *p_input );
+-void input_SendEventPosition( input_thread_t *p_input, double f_position, vlc_tick_t i_time );
++void input_SendEventPosition( input_thread_t *p_input, double f_position, vlc_tick_t i_time,
++                              vlc_tick_t i_buffered );
+ void input_SendEventLength( input_thread_t *p_input, vlc_tick_t i_length );
+ void input_SendEventStatistics( input_thread_t *p_input );
+ void input_SendEventRate( input_thread_t *p_input, int i_rate );
+diff --git a/src/input/input.c b/src/input/input.c
+index 65fb8c0..065dfd7 100644
+--- a/src/input/input.c
++++ b/src/input/input.c
+@@ -1454,7 +1454,7 @@ static int Init( input_thread_t * p_input )
+         i_length = input_item_GetDuration( priv->p_item );
+     input_SendEventLength( p_input, i_length );
+ 
+-    input_SendEventPosition( p_input, 0.0, 0 );
++    input_SendEventPosition( p_input, 0.0, 0, -1 );
+ 
+     if( !priv->b_preparsing )
+     {
+diff --git a/src/input/var.c b/src/input/var.c
+index afaab50..e98ffc5 100644
+--- a/src/input/var.c
++++ b/src/input/var.c
+@@ -146,6 +146,11 @@ void input_ControlVarInit ( input_thread_t *p_input )
+     /* Time */
+     var_Create( p_input, "time", VLC_VAR_INTEGER );
+     var_Create( p_input, "time-offset", VLC_VAR_INTEGER );    /* relative */
++    /* How far ahead of "time" the decoders have been handed the stream, -1
++     * while it is not known (input_SendEventPosition) */
++    var_Create( p_input, "buffered-time", VLC_VAR_INTEGER );
++    val.i_int = -1;
++    var_Change( p_input, "buffered-time", VLC_VAR_SETVALUE, &val, NULL );
+ 
+     /* Bookmark */
+     var_Create( p_input, "bookmark", VLC_VAR_INTEGER | VLC_VAR_ISCOMMAND );
+@@ -591,6 +596,10 @@ static int PositionCallback( vlc_object_t *p_this, char const *psz_cmd,
+ 
+     VLC_UNUSED(psz_cmd); VLC_UNUSED(oldval); VLC_UNUSED(p_data);
+ 
++    /* What was read ahead is left behind, as for a seek by time. */
++    vlc_value_t buffered = { .i_int = -1 };
++    var_Change( p_input, "buffered-time", VLC_VAR_SETVALUE, &buffered, NULL );
++
+     /* Update "length" for better intf behaviour */
+     const int64_t i_length = var_GetInteger( p_input, "length" );
+     if( i_length > 0 && newval.f_float >= 0.f && newval.f_float <= 1.f )
+@@ -611,6 +620,11 @@ static int TimeCallback( vlc_object_t *p_this, char const *psz_cmd,
+     input_thread_t *p_input = (input_thread_t*)p_this;
+     VLC_UNUSED(psz_cmd); VLC_UNUSED(oldval); VLC_UNUSED(p_data);
+ 
++    /* A seek leaves what was read ahead of the time behind: until the input
++     * says how far it read from where it lands, how far is not known. */
++    vlc_value_t buffered = { .i_int = -1 };
++    var_Change( p_input, "buffered-time", VLC_VAR_SETVALUE, &buffered, NULL );
++
+     /* Update "position" for better intf behaviour */
+     const int64_t i_length = var_GetInteger( p_input, "length" );
+     if( i_length > 0 && newval.i_int >= 0 && newval.i_int <= i_length )
+-- 
+2.56.0
+
