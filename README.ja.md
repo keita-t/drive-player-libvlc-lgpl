@@ -1,4 +1,4 @@
-<!-- source-sha256: 624935a41a7aec5f444cab882242393c5e7686ecb64de9a65cdbd5bb7746a434 -->
+<!-- source-sha256: b74f191b8f552bc5d719651166c9a0728a4c25c1746b9f642e32e5abe53b987b -->
 
 # DrivePlayer 向け libVLC — 対応するソースコード
 
@@ -20,7 +20,7 @@ GitHub Release で入手できる状態に保ちます。3.7.6-49 以降の Rele
 |---|---|---|---|
 | 3.7.6-50 | [`libvlc-lgpl-3.7.6-50`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-50) | [`main`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/main) | アプリが配布するビルド。[main/PATCHES.ja.md](https://github.com/keita-t/drive-player-libvlc-lgpl/blob/main/PATCHES.ja.md) のパッチを含み、タグの GitHub Release にビルド済みライブラリーを添付しています |
 | 3.7.6-50-ogg-libvlc | [`libvlc-lgpl-3.7.6-50-ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-50-ogg-libvlc) | [`ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/ogg-libvlc) | 3.7.6-50 のレシピで libVLC 自身の Ogg demuxer を使い、libvorbis をビルドする比較用ビルド。パッチは `main` と同じです |
-| 3.7.6-naked-1 | [`libvlc-lgpl-3.7.6-naked-1`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-naked-1) | [`naked`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/naked) | アプリの動作に必須の VLC パッチと Java bindings のパッチだけを含む比較用ビルド |
+| 3.7.6-naked-2 | [`libvlc-lgpl-3.7.6-naked-2`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-naked-2) | [`naked`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/naked) | アプリの動作に必須の VLC パッチと Java bindings のパッチだけを含む比較用ビルド |
 
 各ブランチはレシピとバージョンを独立して追跡するため、最新 Release のバージョン番号をそろえる必要は
 ありません。`ogg-libvlc` はレシピの revision に従い（3.7.6-50-ogg-libvlc は 3.7.6-50 のもの）、`naked` は
