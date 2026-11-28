@@ -1,4 +1,4 @@
-<!-- source-sha256: fac0ea29a077bda23b999ccc03b12a8702de417daf4925d5f47f8cece2ff3bdc -->
+<!-- source-sha256: f361e133b4f0e3e5b61437a003e151f2bc389ca76f73f6a2d3a531638b3b517f -->
 
 # DrivePlayer 向け libVLC — 対応するソースコード
 
@@ -16,8 +16,8 @@ GitHub Release で入手できる状態に保ちます。3.7.6-49 以降の Rele
 
 | ライブラリーのバージョン | タグ | ブランチ | 内容 |
 |---|---|---|---|
-| 3.7.6-49 | [`libvlc-lgpl-3.7.6-49`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-49) | [`main`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/main) | アプリが配布するビルド。[main/PATCHES.ja.md](https://github.com/keita-t/drive-player-libvlc-lgpl/blob/main/PATCHES.ja.md) のパッチを含み、タグの GitHub Release にビルド済みライブラリーを添付しています |
-| 3.7.6-49-ogg-libvlc | [`libvlc-lgpl-3.7.6-49-ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-49-ogg-libvlc) | [`ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/ogg-libvlc) | 3.7.6-49 のレシピで libVLC 自身の Ogg demuxer を使い、libvorbis をビルドする比較用ビルド。パッチは `main` と同じです |
+| 3.7.6-50 | [`libvlc-lgpl-3.7.6-50`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-50) | [`main`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/main) | アプリが配布するビルド。[main/PATCHES.ja.md](https://github.com/keita-t/drive-player-libvlc-lgpl/blob/main/PATCHES.ja.md) のパッチを含み、タグの GitHub Release にビルド済みライブラリーを添付しています |
+| 3.7.6-49-ogg-libvlc | [`libvlc-lgpl-3.7.6-49-ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-49-ogg-libvlc) | [`ogg-libvlc`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/ogg-libvlc) | 3.7.6-49 のレシピで libVLC 自身の Ogg demuxer を使い、libvorbis をビルドする比較用ビルド。パッチは 3.7.6-49 のもの（`main` から `vlc/0138` と `libvlcjni/0008` を除いたもの）です |
 | 3.7.6-naked-1 | [`libvlc-lgpl-3.7.6-naked-1`](https://github.com/keita-t/drive-player-libvlc-lgpl/releases/tag/libvlc-lgpl-3.7.6-naked-1) | [`naked`](https://github.com/keita-t/drive-player-libvlc-lgpl/tree/naked) | アプリの動作に必須の VLC パッチと Java bindings のパッチだけを含む比較用ビルド |
 
 各ブランチはレシピとバージョンを独立して追跡するため、最新 Release のバージョン番号をそろえる必要は
